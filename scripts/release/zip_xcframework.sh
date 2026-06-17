@@ -10,9 +10,15 @@ set -eu
 #     uploaded asset matches the just-committed Package.swift checksum.
 #
 # Determinism recipe:
-#   - normalize all mtimes to 1980-01-01 (the zip-format epoch);
+#   - normalize all mtimes to 1980-01-01 (the zip-format epoch); `touch -h`
+#     so symlinks get their own mtime set rather than their targets';
 #   - sort the file list with LC_ALL=C (locale-stable byte order);
 #   - `zip -X` strips extra fields (UID/GID, hi-res mtime, etc).
+#
+# `zip -y` stores symlinks as symlinks. The macOS slice is a versioned (deep)
+# framework bundle whose top-level Iroh/Headers/Modules/Resources entries and
+# Versions/Current are symlinks; without -y zip would follow them and emit
+# copies, producing an invalid macOS framework on extraction.
 
 if [ ! -d Iroh.xcframework ]; then
   echo "ERROR: Iroh.xcframework/ not present. Run cargo make swift-xcframework first." >&2
@@ -23,9 +29,9 @@ rm -f IrohLib.xcframework.zip
 
 # Zip stores mtimes with 2-second precision starting from 1980-01-01.
 # Touch every entry (dirs too, on platforms that honour it) to that epoch.
-find Iroh.xcframework -exec touch -t 198001010000 {} +
+find Iroh.xcframework -exec touch -h -t 198001010000 {} +
 
-find Iroh.xcframework -print | LC_ALL=C sort | zip -X -q -@ IrohLib.xcframework.zip
+find Iroh.xcframework -print | LC_ALL=C sort | zip -X -y -q -@ IrohLib.xcframework.zip
 
 CHECKSUM=$(shasum -a 256 IrohLib.xcframework.zip | awk '{print $1}')
 SIZE=$(stat -f%z IrohLib.xcframework.zip 2>/dev/null || stat -c%s IrohLib.xcframework.zip)

@@ -24,6 +24,17 @@ DerivedData/
 !/Iroh.xcframework/*/Iroh.framework/Headers/iroh_ffiFFI.h
 !/Iroh.xcframework/*/Iroh.framework/Headers/Export.h
 
+# macOS uses a versioned (deep) framework bundle, not a shallow one. Track the
+# bundle scaffold — the top-level symlinks and everything under Versions/ — but
+# keep ignoring the built static binary (Versions/A/Iroh).
+!/Iroh.xcframework/macos-arm64/Iroh.framework/Iroh
+!/Iroh.xcframework/macos-arm64/Iroh.framework/Headers
+!/Iroh.xcframework/macos-arm64/Iroh.framework/Modules
+!/Iroh.xcframework/macos-arm64/Iroh.framework/Resources
+!/Iroh.xcframework/macos-arm64/Iroh.framework/Versions
+!/Iroh.xcframework/macos-arm64/Iroh.framework/Versions/**
+/Iroh.xcframework/macos-arm64/Iroh.framework/Versions/A/Iroh
+
 
 /IrohLib/artifacts/
 

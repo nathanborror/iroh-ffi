@@ -64,12 +64,18 @@ IOS_ARM64_FRAMEWORK="$FRAMEWORK_NAME.xcframework/ios-arm64/$FRAMEWORK_NAME.frame
 IOS_SIM_FRAMEWORK="$FRAMEWORK_NAME.xcframework/ios-arm64_x86_64-simulator/$FRAMEWORK_NAME.framework"
 MACOS_ARM64_FRAMEWORK="$FRAMEWORK_NAME.xcframework/macos-arm64/$FRAMEWORK_NAME.framework"
 
+# macOS frameworks are versioned (deep) bundles, not shallow ones: the binary
+# and headers live under Versions/A and are surfaced via the committed
+# top-level symlinks (Iroh, Headers, Modules, Resources). iOS slices stay
+# shallow.
+MACOS_ARM64_VERSION="$MACOS_ARM64_FRAMEWORK/Versions/A"
+
 rm -f "$IOS_ARM64_FRAMEWORK/$FRAMEWORK_NAME"
 rm -f "$IOS_ARM64_FRAMEWORK/Headers/${UDL_NAME}FFI.h"
 rm -f "$IOS_SIM_FRAMEWORK/$FRAMEWORK_NAME"
 rm -f "$IOS_SIM_FRAMEWORK/Headers/${UDL_NAME}FFI.h"
-rm -f "$MACOS_ARM64_FRAMEWORK/$FRAMEWORK_NAME"
-rm -f "$MACOS_ARM64_FRAMEWORK/Headers/${UDL_NAME}FFI.h"
+rm -f "$MACOS_ARM64_VERSION/$FRAMEWORK_NAME"
+rm -f "$MACOS_ARM64_VERSION/Headers/${UDL_NAME}FFI.h"
 
 rm -f "$TARGET_DIR/universal.a"
 rm -f $INCLUDE_DIR/*
@@ -92,7 +98,7 @@ cp "$TARGET_DIR/aarch64-apple-ios/release/lib${UDL_NAME}.a" \
 cp "$TARGET_DIR/universal.a" \
     "$IOS_SIM_FRAMEWORK/$FRAMEWORK_NAME"
 cp "$TARGET_DIR/aarch64-apple-darwin/release/lib${UDL_NAME}.a" \
-    "$MACOS_ARM64_FRAMEWORK/$FRAMEWORK_NAME"
+    "$MACOS_ARM64_VERSION/$FRAMEWORK_NAME"
 
 # Move headers
 cp "$INCLUDE_DIR/${UDL_NAME}FFI.h" \
@@ -100,7 +106,7 @@ cp "$INCLUDE_DIR/${UDL_NAME}FFI.h" \
 cp "$INCLUDE_DIR/${UDL_NAME}FFI.h" \
     "$IOS_SIM_FRAMEWORK/Headers/${UDL_NAME}FFI.h"
 cp "$INCLUDE_DIR/${UDL_NAME}FFI.h" \
-    "$MACOS_ARM64_FRAMEWORK/Headers/${UDL_NAME}FFI.h"
+    "$MACOS_ARM64_VERSION/Headers/${UDL_NAME}FFI.h"
 
 # Move swift interface
 sed "s/${UDL_NAME}FFI/$FRAMEWORK_NAME/g" "$INCLUDE_DIR/$UDL_NAME.swift" > "$INCLUDE_DIR/$SWIFT_INTERFACE.swift"
